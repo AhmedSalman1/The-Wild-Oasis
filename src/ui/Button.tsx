@@ -48,9 +48,9 @@ const variations = {
   `,
 };
 
-interface ButtonProps {
-  variation?: 'primary' | 'secondary' | 'danger';
-  size?: 'small' | 'medium' | 'large';
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  $variation?: 'primary' | 'secondary' | 'danger';
+  $size?: 'small' | 'medium' | 'large';
 }
 
 const Button = styled.button<ButtonProps>`
@@ -58,13 +58,13 @@ const Button = styled.button<ButtonProps>`
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-sm);
 
-  ${(props) => sizes[props.size!]}
-  ${(props) => variations[props.variation!]}
+  ${(props) => sizes[props.$size!]}
+  ${(props) => variations[props.$variation!]}
 `;
 
 Button.defaultProps = {
-  variation: 'primary',
-  size: 'medium',
+  $variation: 'primary',
+  $size: 'medium',
 };
 
 export default Button;

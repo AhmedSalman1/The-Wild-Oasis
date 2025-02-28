@@ -1,9 +1,7 @@
 import { useState } from 'react';
+import { useDeleteCabin } from './useDeleteCabin';
 import styled from 'styled-components';
 import { formatCurrency } from '../../utils/helpers';
-import { deleteCabin } from '../../services/apiCabins';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import CreateCabinForm from './CreateCabinForm';
 
 const TableRow = styled.div`
@@ -57,6 +55,7 @@ interface Cabin {
 
 function CabinRow({ cabin }: { cabin: Cabin }) {
   const [showForm, setShowForm] = useState(false);
+  const { isDeleting, deleteCabin } = useDeleteCabin();
 
   const {
     id: cabinId,
@@ -67,18 +66,6 @@ function CabinRow({ cabin }: { cabin: Cabin }) {
     image,
   } = cabin;
 
-  const queryClient = useQueryClient();
-
-  const { isLoading: isDeleting, mutate } = useMutation({
-    mutationFn: deleteCabin,
-    onSuccess: () => {
-      toast.success('Cabin successfully deleted');
-
-      queryClient.invalidateQueries({ queryKey: ['cabins'] });
-    },
-    onError: (err) => toast.error((err as Error).message),
-  });
-
   return (
     <>
       <TableRow role="row">
@@ -86,14 +73,18 @@ function CabinRow({ cabin }: { cabin: Cabin }) {
         <Cabin>{name}</Cabin>
         <div>Fits up to {maxCapacity} guests</div>
         <Price>{formatCurrency(regularPrice)}</Price>
-        <Discount>{formatCurrency(discount)}</Discount>
+        {discount ? (
+          <Discount>{formatCurrency(discount)}</Discount>
+        ) : (
+          <span>&mdash;</span>
+        )}
         <div>
           <button onClick={() => setShowForm((show: boolean) => !show)}>
             Edit
           </button>
           <button
             onClick={() => {
-              mutate(cabinId);
+              deleteCabin(cabinId);
             }}
             disabled={isDeleting}
           >

@@ -1,8 +1,10 @@
+import { HiPencil, HiSquare2Stack, HiTrash } from 'react-icons/hi2';
 import { useState } from 'react';
 import { useDeleteCabin } from './useDeleteCabin';
 import styled from 'styled-components';
 import { formatCurrency } from '../../utils/helpers';
 import CreateCabinForm from './CreateCabinForm';
+import { useCreateCabin } from './useCreateCabin';
 
 const TableRow = styled.div`
   display: grid;
@@ -56,15 +58,28 @@ interface Cabin {
 function CabinRow({ cabin }: { cabin: Cabin }) {
   const [showForm, setShowForm] = useState(false);
   const { isDeleting, deleteCabin } = useDeleteCabin();
+  const { isCreating, createCabin } = useCreateCabin();
 
   const {
     id: cabinId,
     name,
     maxCapacity,
     regularPrice,
-    discount = 0,
+    discount,
+    description,
     image,
   } = cabin;
+
+  function handleDuplicate() {
+    createCabin({
+      name: `Copy of ${cabin.name}`,
+      maxCapacity,
+      regularPrice,
+      discount,
+      description,
+      image,
+    });
+  }
 
   return (
     <>
@@ -79,7 +94,12 @@ function CabinRow({ cabin }: { cabin: Cabin }) {
           <span>&mdash;</span>
         )}
         <div>
+          <button disabled={isCreating} onClick={handleDuplicate}>
+            <HiSquare2Stack />
+            Duplicate
+          </button>
           <button onClick={() => setShowForm((show: boolean) => !show)}>
+            <HiPencil />
             Edit
           </button>
           <button
@@ -88,6 +108,7 @@ function CabinRow({ cabin }: { cabin: Cabin }) {
             }}
             disabled={isDeleting}
           >
+            <HiTrash />
             Delete
           </button>
         </div>

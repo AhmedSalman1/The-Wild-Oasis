@@ -1,14 +1,14 @@
 import { FieldValues, useForm } from 'react-hook-form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 
-import { createEditCabin } from '../../services/apiCabins';
 import Input from '../../ui/Input';
 import Form from '../../ui/Form';
 import Button from '../../ui/Button';
 import FileInput from '../../ui/FileInput';
 import Textarea from '../../ui/Textarea';
 import FormRow from '../../ui/FormRow';
+
+import { useCreateCabin } from './useCreateCabin';
+import { useEditCabin } from './useEditCabin';
 
 interface Props {
   id?: number;
@@ -21,6 +21,10 @@ interface Props {
 }
 
 function CreateCabinForm({ cabinToEdit = {} as Props }) {
+  const { isCreating, createCabin } = useCreateCabin();
+  const { isEditing, editCabin } = useEditCabin();
+  const isWorking = isCreating || isEditing;
+
   const { id: editId, ...editValues } = cabinToEdit;
   const isEditSession = Boolean(editId);
 
@@ -29,40 +33,24 @@ function CreateCabinForm({ cabinToEdit = {} as Props }) {
   });
   const { errors } = formState;
 
-  const queryClient = useQueryClient();
-
-  const { mutate: createCabin, isLoading: isCreating } = useMutation({
-    mutationFn: (newCabin: FieldValues) => createEditCabin(newCabin),
-    onSuccess: () => {
-      toast.success('New cabin successfully created');
-
-      queryClient.invalidateQueries({ queryKey: ['cabins'] });
-      reset();
-    },
-    onError: (err) => toast.error((err as Error).message),
-  });
-
-  const { mutate: editCabin, isLoading: isEditing } = useMutation({
-    mutationFn: ({ newCabin, id }: { newCabin: FieldValues; id: number }) =>
-      createEditCabin(newCabin, id),
-    onSuccess: () => {
-      toast.success('Cabin successfully edited');
-
-      queryClient.invalidateQueries({ queryKey: ['cabins'] });
-      reset();
-    },
-    onError: (err) => toast.error((err as Error).message),
-  });
-
-  const isWorking = isCreating || isEditing;
-
   function onSubmit(data: FieldValues) {
     // console.log(data)
     const image = typeof data.image === 'string' ? data.image : data.image[0];
 
     if (isEditSession && editId !== undefined)
-      editCabin({ newCabin: { ...data, image }, id: editId });
-    else createCabin({ ...data, image: image });
+      editCabin(
+        { newCabin: { ...data, image }, id: editId },
+        {
+          onSuccess: () => reset(),
+        },
+      );
+    else
+      createCabin(
+        { ...data, image: image },
+        {
+          onSuccess: () => reset(),
+        },
+      );
   }
 
   function onError() {

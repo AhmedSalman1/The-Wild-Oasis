@@ -12,15 +12,31 @@ export async function getCabins() {
   return data;
 }
 
-export async function createCabin(newCabin: FieldValues) {
-  const imageName = `${Date.now()}-${newCabin.image.name}`.replace(/\//g, '');
-  const imagePath = `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
+export async function createEditCabin(newCabin: FieldValues, id?: number) {
+  // console.log(newCabin, id);
+  const hasImagePath = newCabin.image?.startsWith?.(supabaseUrl);
 
-  //! 1. Create cabin
-  const { data, error } = await supabase
-    .from('cabins')
-    .insert([{ ...newCabin, image: imagePath }])
-    .select();
+  const imageName = `${Date.now()}-${newCabin.image.name}`.replace(/\//g, '');
+
+  const imagePath = hasImagePath
+    ? newCabin.image
+    : `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
+
+  //! 1. Create/Edit cabin
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let query: any = supabase.from('cabins');
+
+  // A) Create
+  if (!id) query = query.insert([{ ...newCabin, image: imagePath }]);
+
+  // B) Edit
+  if (id)
+    query = query
+      .update({ ...newCabin, image: imagePath })
+      .eq('id', id)
+      .select();
+
+  const { data, error } = await query.select().single();
 
   if (error) {
     console.error(error);

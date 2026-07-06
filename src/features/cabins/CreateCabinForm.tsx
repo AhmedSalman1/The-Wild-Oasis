@@ -10,7 +10,7 @@ import FormRow from '../../ui/FormRow';
 import { useCreateCabin } from './useCreateCabin';
 import { useEditCabin } from './useEditCabin';
 
-interface Props {
+interface Cabin {
   id?: number;
   name: string;
   maxCapacity: number;
@@ -20,7 +20,12 @@ interface Props {
   image: string;
 }
 
-function CreateCabinForm({ cabinToEdit = {} as Props }) {
+interface Props {
+  cabinToEdit?: Cabin;
+  onCloseModal?: () => void;
+}
+
+function CreateCabinForm({ cabinToEdit = {} as Cabin, onCloseModal }: Props) {
   const { isCreating, createCabin } = useCreateCabin();
   const { isEditing, editCabin } = useEditCabin();
   const isWorking = isCreating || isEditing;
@@ -41,14 +46,20 @@ function CreateCabinForm({ cabinToEdit = {} as Props }) {
       editCabin(
         { newCabin: { ...data, image }, id: editId },
         {
-          onSuccess: () => reset(),
+          onSuccess: () => {
+            reset();
+            onCloseModal?.();
+          },
         },
       );
     else
       createCabin(
         { ...data, image: image },
         {
-          onSuccess: () => reset(),
+          onSuccess: () => {
+            reset();
+            onCloseModal?.();
+          },
         },
       );
   }
@@ -58,7 +69,10 @@ function CreateCabinForm({ cabinToEdit = {} as Props }) {
   }
 
   return (
-    <Form onSubmit={handleSubmit(onSubmit, onError)}>
+    <Form
+      onSubmit={handleSubmit(onSubmit, onError)}
+      type={onCloseModal ? 'modal' : 'regular'}
+    >
       <FormRow label="Cabin name" errorMsg={errors?.name?.message as 'string'}>
         <Input
           type="text"
@@ -147,7 +161,11 @@ function CreateCabinForm({ cabinToEdit = {} as Props }) {
       <FormRow>
         <>
           {/* type is an HTML attribute! */}
-          <Button $variation="secondary" type="reset">
+          <Button
+            $variation="secondary"
+            type="reset"
+            onClick={() => onCloseModal?.()}
+          >
             Cancel
           </Button>
           <Button disabled={isWorking}>

@@ -111,13 +111,13 @@ function Open({ children, opens }: OpenProps) {
 
 interface WindowProps {
   children: ReactElement;
-  opens: string;
+  name: string;
 }
 
-function Window({ children, opens }: WindowProps) {
+function Window({ children, name }: WindowProps) {
   const { openName, close } = useModalContext();
 
-  if (opens !== openName) return null;
+  if (name !== openName) return null;
 
   return createPortal(
     <Overlay>

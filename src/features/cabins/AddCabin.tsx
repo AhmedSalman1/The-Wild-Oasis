@@ -8,7 +8,7 @@ function AddCabin() {
       <Modal.Open opens="cabin-form">
         <Button>Add new cabin</Button>
       </Modal.Open>
-      <Modal.Window opens="cabin-form">
+      <Modal.Window name="cabin-form">
         <CreateCabinForm />
       </Modal.Window>
     </Modal>

@@ -1,3 +1,11 @@
+import {
+  cloneElement,
+  createContext,
+  useContext,
+  useState,
+  ReactElement,
+  ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { HiXMark } from 'react-icons/hi2';
 import styled from 'styled-components';
@@ -26,7 +34,7 @@ const Overlay = styled.div`
   transition: all 0.5s;
 `;
 
-const Button = styled.button`
+const CloseButton = styled.button`
   background: none;
   border: none;
   padding: 0.4rem;
@@ -50,25 +58,82 @@ const Button = styled.button`
     color: var(--color-grey-500);
   }
 `;
-
-interface ModalProps {
-  children: React.ReactNode;
-  onClose: () => void;
+interface ModalContextType {
+  openName: string;
+  open: (name: string) => void;
+  close: () => void;
 }
 
-function Modal({ children, onClose }: ModalProps) {
+const ModalContext = createContext<ModalContextType | null>(null);
+
+function useModalContext() {
+  const context = useContext(ModalContext);
+
+  if (!context) throw new Error('Modal components must be used inside <Modal>');
+
+  return context;
+}
+
+interface ModalProps {
+  children: ReactNode;
+}
+
+function Modal({ children }: ModalProps) {
+  const [openName, setOpenName] = useState('');
+
+  function close() {
+    setOpenName('');
+  }
+
+  function open(name: string) {
+    setOpenName(name);
+  }
+
+  return (
+    <ModalContext.Provider value={{ openName, open, close }}>
+      {children}
+    </ModalContext.Provider>
+  );
+}
+
+interface OpenProps {
+  children: ReactElement;
+  opens: string;
+}
+
+function Open({ children, opens }: OpenProps) {
+  const { open } = useModalContext();
+
+  return cloneElement(children, {
+    onClick: () => open(opens),
+  });
+}
+
+interface WindowProps {
+  children: ReactElement;
+  opens: string;
+}
+
+function Window({ children, opens }: WindowProps) {
+  const { openName, close } = useModalContext();
+
+  if (opens !== openName) return null;
+
   return createPortal(
     <Overlay>
       <StyledModal>
-        <Button onClick={onClose}>
+        <CloseButton onClick={close}>
           <HiXMark />
-        </Button>
+        </CloseButton>
 
-        <div>{children}</div>
+        {cloneElement(children, { onCloseModal: close })}
       </StyledModal>
     </Overlay>,
     document.body,
   );
 }
+
+Modal.Open = Open;
+Modal.Window = Window;
 
 export default Modal;

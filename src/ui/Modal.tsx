@@ -5,12 +5,11 @@ import {
   useState,
   ReactElement,
   ReactNode,
-  useEffect,
-  useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { HiXMark } from 'react-icons/hi2';
 import styled from 'styled-components';
+import { useOutsideClick } from '../hooks/useOutsideClick';
 
 const StyledModal = styled.div`
   position: fixed;
@@ -118,22 +117,7 @@ interface WindowProps {
 
 function Window({ children, name }: WindowProps) {
   const { openName, close } = useModalContext();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(
-    function () {
-      function handleClick(e: MouseEvent) {
-        if (ref.current && !ref.current.contains(e.target as Node)) {
-          close();
-        }
-      }
-
-      document.addEventListener('click', handleClick, true);
-
-      return () => document.removeEventListener('click', handleClick, true);
-    },
-    [close],
-  );
+  const ref = useOutsideClick(close);
 
   if (name !== openName) return null;
 

@@ -73,7 +73,7 @@ const StyledButton = styled.button`
 interface ContextType {
   openId: number | string;
   close: () => void;
-  open: (id: number) => void;
+  open: (id: number | string) => void;
   position: { x: number; y: number };
   setPosition: (position: { x: number; y: number }) => void;
 }
@@ -132,7 +132,7 @@ function Toggle({ id }: { id: number }) {
 function List({ id, children }: { id: number; children: React.ReactNode }) {
   const { openId, position, close } = useMenusContext();
 
-  const ref = useOutsideClick(close);
+  const ref = useOutsideClick(close, false);
 
   if (openId !== id) return null;
 
@@ -146,11 +146,12 @@ function List({ id, children }: { id: number; children: React.ReactNode }) {
 
 interface ButtonProps {
   children: React.ReactNode;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
-function Button({ children, icon, onClick }: ButtonProps) {
+function Button({ children, icon, onClick, disabled }: ButtonProps) {
   const { close } = useMenusContext();
 
   function handleClick() {
@@ -160,7 +161,7 @@ function Button({ children, icon, onClick }: ButtonProps) {
 
   return (
     <li>
-      <StyledButton onClick={handleClick}>
+      <StyledButton onClick={handleClick} disabled={disabled}>
         {icon}
         <span>{children}</span>
       </StyledButton>

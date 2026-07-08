@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import styled from 'styled-components';
 
 const StyledTable = styled.div`
@@ -9,7 +10,11 @@ const StyledTable = styled.div`
   overflow: hidden;
 `;
 
-const CommonRow = styled.div`
+interface RowProps {
+  columns: string;
+}
+
+const CommonRow = styled.div<RowProps>`
   display: grid;
   grid-template-columns: ${(props) => props.columns};
   column-gap: 2.4rem;
@@ -17,7 +22,7 @@ const CommonRow = styled.div`
   transition: none;
 `;
 
-const StyledHeader = styled(CommonRow)`
+const StyledHeader = styled(CommonRow)<RowProps>`
   padding: 1.6rem 2.4rem;
 
   background-color: var(--color-grey-50);
@@ -58,3 +63,67 @@ const Empty = styled.p`
   text-align: center;
   margin: 2.4rem;
 `;
+
+type ContextType = {
+  columns: string;
+};
+
+const TableContext = createContext<ContextType | null>(null);
+
+interface TableProps {
+  columns: string;
+  children: React.ReactNode;
+}
+export default function Table({ columns, children }: TableProps) {
+  return (
+    <TableContext.Provider value={{ columns }}>
+      <StyledTable role="table">{children}</StyledTable>
+    </TableContext.Provider>
+  );
+}
+
+function useTableContext() {
+  const context = useContext(TableContext);
+
+  if (!context) {
+    throw new Error('Table components must be used inside <Table>');
+  }
+
+  return context;
+}
+
+function Header({ children }: { children: React.ReactNode }) {
+  const { columns } = useTableContext();
+
+  return (
+    <StyledHeader role="row" columns={columns} as="header">
+      {children}
+    </StyledHeader>
+  );
+}
+
+function Row({ children }: { children: React.ReactNode }) {
+  const { columns } = useTableContext();
+
+  return (
+    <StyledRow columns={columns} role="row">
+      {children}
+    </StyledRow>
+  );
+}
+
+interface BodyProps<T> {
+  data: T[];
+  render: (item: T, index: number) => React.ReactNode;
+}
+
+function Body<T>({ data, render }: BodyProps<T>) {
+  if (data.length === 0) return <Empty>No data to show at the moment</Empty>;
+
+  return <StyledBody>{data.map(render)}</StyledBody>;
+}
+
+Table.Header = Header;
+Table.Row = Row;
+Table.Body = Body;
+Table.Footer = Footer;

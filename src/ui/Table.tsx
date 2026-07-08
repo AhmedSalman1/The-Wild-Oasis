@@ -11,12 +11,12 @@ const StyledTable = styled.div`
 `;
 
 interface RowProps {
-  columns: string;
+  $columns: string;
 }
 
 const CommonRow = styled.div<RowProps>`
   display: grid;
-  grid-template-columns: ${(props) => props.columns};
+  grid-template-columns: ${(props) => props.$columns};
   column-gap: 2.4rem;
   align-items: center;
   transition: none;
@@ -96,7 +96,7 @@ function Header({ children }: { children: React.ReactNode }) {
   const { columns } = useTableContext();
 
   return (
-    <StyledHeader role="row" columns={columns} as="header">
+    <StyledHeader role="row" $columns={columns} as="header">
       {children}
     </StyledHeader>
   );
@@ -106,7 +106,7 @@ function Row({ children }: { children: React.ReactNode }) {
   const { columns } = useTableContext();
 
   return (
-    <StyledRow columns={columns} role="row">
+    <StyledRow $columns={columns} role="row">
       {children}
     </StyledRow>
   );

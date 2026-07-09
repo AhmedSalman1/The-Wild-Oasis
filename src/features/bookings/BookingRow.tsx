@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { format, isToday } from 'date-fns';
-import { Booking } from './BookingTable';
-import Tag from '../../ui/Tag';
+import { Booking, BookingStatus } from './BookingTable';
+import Tag, { TagType } from '../../ui/Tag';
 import Table from '../../ui/Table';
 
 import { formatCurrency } from '../../utils/helpers';
@@ -38,6 +38,12 @@ interface BookingRowProps {
   booking: Booking;
 }
 
+const statusToTagName: Record<BookingStatus, TagType> = {
+  unconfirmed: 'blue',
+  'checked-in': 'green',
+  'checked-out': 'silver',
+};
+
 function BookingRow({
   booking: {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -51,12 +57,6 @@ function BookingRow({
     cabins: { name: cabinName },
   },
 }: BookingRowProps) {
-  const statusToTagName = {
-    unconfirmed: 'blue',
-    'checked-in': 'green',
-    'checked-out': 'silver',
-  };
-
   return (
     <Table.Row>
       <Cabin>{cabinName}</Cabin>
@@ -79,7 +79,7 @@ function BookingRow({
         </span>
       </Stacked>
 
-      <Tag type={statusToTagName[status]}>{status.replace('-', ' ')}</Tag>
+      <Tag $type={statusToTagName[status]}>{status.replace('-', ' ')}</Tag>
 
       <Amount>{formatCurrency(totalPrice)}</Amount>
     </Table.Row>

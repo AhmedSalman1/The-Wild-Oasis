@@ -5,6 +5,8 @@ import useBookings from './useBookings';
 import Spinner from '../../ui/Spinner';
 import Empty from '../../ui/Empty';
 
+export type BookingStatus = 'unconfirmed' | 'checked-in' | 'checked-out';
+
 export type Booking = {
   id: number;
   created_at: string;
@@ -13,7 +15,7 @@ export type Booking = {
   numNights: number;
   numGuests: number;
   totalPrice: number;
-  status: string;
+  status: BookingStatus;
   guests: { fullName: string; email: string };
   cabins: { name: string };
 };
@@ -38,9 +40,12 @@ function BookingTable() {
         </Table.Header>
 
         <Table.Body
-          data={bookings || []}
+          data={bookings}
           render={(booking) => (
-            <BookingRow key={booking.id} booking={booking as Booking} />
+            <BookingRow
+              key={booking.id}
+              booking={booking as unknown as Booking}
+            />
           )}
         />
       </Table>

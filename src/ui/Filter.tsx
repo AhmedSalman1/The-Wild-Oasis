@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 
 const StyledFilter = styled.div`
@@ -10,7 +11,7 @@ const StyledFilter = styled.div`
   gap: 0.4rem;
 `;
 
-const FilterButton = styled.button`
+const FilterButton = styled.button<{ active?: boolean }>`
   background-color: var(--color-grey-0);
   border: none;
 
@@ -33,3 +34,26 @@ const FilterButton = styled.button`
     color: var(--color-brand-50);
   }
 `;
+
+function Filter() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  function handleClick(value: string) {
+    searchParams.set('discount', value);
+    setSearchParams(searchParams);
+  }
+
+  return (
+    <StyledFilter>
+      <FilterButton onClick={() => handleClick('all')}>All</FilterButton>
+      <FilterButton onClick={() => handleClick('with-discount')}>
+        With discount
+      </FilterButton>
+      <FilterButton onClick={() => handleClick('no-discount')}>
+        Without discount
+      </FilterButton>
+    </StyledFilter>
+  );
+}
+
+export default Filter;

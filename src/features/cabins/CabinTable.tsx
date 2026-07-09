@@ -3,13 +3,25 @@ import CabinRow from './CabinRow';
 import { useCabins } from './useCabins';
 import Table from '../../ui/Table';
 import Menus from '../../ui/Menus';
+import { useSearchParams } from 'react-router-dom';
 
 function CabinTable() {
   const { cabins, isLoading } = useCabins();
+  const [searchParams] = useSearchParams();
 
   if (isLoading) return <Spinner />;
 
   const cabinData = cabins || [];
+
+  const filterValue = searchParams.get('discount') || 'all';
+
+  let filteredCabins;
+
+  if (filterValue === 'all') filteredCabins = cabinData;
+  if (filterValue === 'no-discount')
+    filteredCabins = cabinData.filter((cabin) => cabin.discount === 0);
+  if (filterValue === 'with-discount')
+    filteredCabins = cabinData.filter((cabin) => cabin.discount > 0);
 
   return (
     <Menus>
@@ -24,7 +36,7 @@ function CabinTable() {
         </Table.Header>
 
         <Table.Body
-          data={cabinData}
+          data={filteredCabins || []}
           render={(cabin) => <CabinRow cabin={cabin} key={cabin.id} />}
         />
       </Table>

@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { format, isToday } from 'date-fns';
-
+import { Booking } from './BookingTable';
 import Tag from '../../ui/Tag';
 import Table from '../../ui/Table';
 
@@ -34,20 +34,23 @@ const Amount = styled.div`
   font-weight: 500;
 `;
 
+interface BookingRowProps {
+  booking: Booking;
+}
+
 function BookingRow({
   booking: {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     id: bookingId,
-    created_at,
     startDate,
     endDate,
     numNights,
-    numGuests,
     totalPrice,
     status,
     guests: { fullName: guestName, email },
     cabins: { name: cabinName },
   },
-}) {
+}: BookingRowProps) {
   const statusToTagName = {
     unconfirmed: 'blue',
     'checked-in': 'green',

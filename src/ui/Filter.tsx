@@ -11,12 +11,12 @@ const StyledFilter = styled.div`
   gap: 0.4rem;
 `;
 
-const FilterButton = styled.button<{ active?: boolean }>`
+const FilterButton = styled.button<{ $active?: boolean }>`
   background-color: var(--color-grey-0);
   border: none;
 
   ${(props) =>
-    props.active &&
+    props.$active &&
     css`
       background-color: var(--color-brand-600);
       color: var(--color-brand-50);
@@ -35,23 +35,33 @@ const FilterButton = styled.button<{ active?: boolean }>`
   }
 `;
 
-function Filter() {
+function Filter({
+  filterField,
+  options,
+}: {
+  filterField: string;
+  options: { value: string; label: string }[];
+}) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const currentFilterValue = searchParams.get(filterField) || options[0].value;
 
   function handleClick(value: string) {
-    searchParams.set('discount', value);
+    searchParams.set(filterField, value);
     setSearchParams(searchParams);
   }
 
   return (
     <StyledFilter>
-      <FilterButton onClick={() => handleClick('all')}>All</FilterButton>
-      <FilterButton onClick={() => handleClick('with-discount')}>
-        With discount
-      </FilterButton>
-      <FilterButton onClick={() => handleClick('no-discount')}>
-        Without discount
-      </FilterButton>
+      {options.map((option) => (
+        <FilterButton
+          key={option.value}
+          $active={option.value === currentFilterValue}
+          onClick={() => handleClick(option.value)}
+          disabled={option.value === currentFilterValue}
+        >
+          {option.label}
+        </FilterButton>
+      ))}
     </StyledFilter>
   );
 }

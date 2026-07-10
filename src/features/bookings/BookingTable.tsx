@@ -4,6 +4,7 @@ import Menus from '../../ui/Menus';
 import { useBookings } from './useBookings';
 import Spinner from '../../ui/Spinner';
 import Empty from '../../ui/Empty';
+import Pagination from '../../ui/Pagination';
 
 export type BookingStatus = 'unconfirmed' | 'checked-in' | 'checked-out';
 
@@ -48,6 +49,10 @@ function BookingTable() {
             />
           )}
         />
+
+        <Table.Footer>
+          <Pagination count={bookings.length} />
+        </Table.Footer>
       </Table>
     </Menus>
   );

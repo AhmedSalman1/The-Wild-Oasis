@@ -3,8 +3,10 @@ import supabase from './supabase';
 
 export async function getBookings({
   filter,
+  sortBy,
 }: {
   filter?: { field: string; value: string } | null;
+  sortBy?: { field: string; direction: string } | null;
 }) {
   try {
     let query = supabase
@@ -15,6 +17,12 @@ export async function getBookings({
 
     //! Filter
     if (filter) query = query.eq(filter!.field, filter!.value);
+
+    //! Sort
+    if (sortBy)
+      query = query.order(sortBy.field, {
+        ascending: sortBy.direction === 'asc',
+      });
 
     const { data, error } = await query;
 

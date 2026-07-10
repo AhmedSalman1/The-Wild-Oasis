@@ -22,7 +22,7 @@ export type Booking = {
 };
 
 function BookingTable() {
-  const { bookings, isLoading } = useBookings();
+  const { bookings, isLoading, count } = useBookings();
 
   if (isLoading) return <Spinner />;
 
@@ -51,7 +51,7 @@ function BookingTable() {
         />
 
         <Table.Footer>
-          <Pagination count={bookings.length} />
+          <Pagination count={count || 0} />
         </Table.Footer>
       </Table>
     </Menus>

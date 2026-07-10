@@ -17,12 +17,15 @@ export function useBookings() {
   const [field, direction] = sortByRow.split('-');
   const sortBy = { field, direction };
 
-  const { isLoading, data: bookings } = useQuery({
-    queryKey: ['bookings', filter, sortBy],
-    queryFn: () => getBookings({ filter, sortBy }),
+  //! Pagination
+  const page = Number(searchParams.get('page')) || 1;
+
+  const { isLoading, data: { data: bookings, count } = {} } = useQuery({
+    queryKey: ['bookings', filter, sortBy, page],
+    queryFn: () => getBookings({ filter, sortBy, page }),
   });
 
-  return { bookings, isLoading };
+  return { bookings, isLoading, count };
 }
 
 export default useBookings;

@@ -47,6 +47,8 @@ function Filter({
 
   function handleClick(value: string) {
     searchParams.set(filterField, value);
+    // Reset pagination when filtering
+    if (searchParams.has('page')) searchParams.set('page', '1');
     setSearchParams(searchParams);
   }
 

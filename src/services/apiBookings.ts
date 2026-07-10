@@ -1,19 +1,32 @@
 import { getToday } from '../utils/helpers';
 import supabase from './supabase';
 
-export async function getBookings() {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(
-      'id, created_at, startDate, endDate, numNights, numGuests, status, totalPrice, cabins(name), guests(fullName, email)',
-    );
+export async function getBookings({
+  filter,
+}: {
+  filter?: { field: string; value: string } | null;
+}) {
+  try {
+    let query = supabase
+      .from('bookings')
+      .select(
+        'id, created_at, startDate, endDate, numNights, numGuests, status, totalPrice, cabins(name), guests(fullName, email)',
+      );
 
-  if (error) {
+    //! Filter
+    if (filter) query = query.eq(filter!.field, filter!.value);
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error(error);
+      throw new Error('Bookings could not get loaded');
+    }
+
+    return data;
+  } catch (error) {
     console.error(error);
-    throw new Error('Bookings could not get loaded');
   }
-
-  return data;
 }
 
 export async function getBooking(id) {

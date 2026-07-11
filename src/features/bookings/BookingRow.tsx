@@ -95,7 +95,14 @@ function BookingRow({
               See details
             </Menus.Button>
 
-            <Menus.Button icon={<HiArrowDownOnSquare />}>Check in</Menus.Button>
+            {status === 'unconfirmed' && (
+              <Menus.Button
+                icon={<HiArrowDownOnSquare />}
+                onClick={() => navigate(`/checkin/${bookingId}`)}
+              >
+                Check in
+              </Menus.Button>
+            )}
 
             <Modal.Open opens="delete">
               <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>

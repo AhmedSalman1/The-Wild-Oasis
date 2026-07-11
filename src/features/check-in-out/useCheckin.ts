@@ -3,15 +3,27 @@ import { updateBooking } from '../../services/apiBookings';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
+type CheckinParams = {
+  bookingId: number;
+  breakfast:
+    | {
+        hasBreakfast: boolean;
+        totalPrice: number;
+        extrasPrice: number;
+      }
+    | object;
+};
+
 export function useCheckin() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { mutate: checkin, isLoading: isCheckingIn } = useMutation({
-    mutationFn: (bookingId: number) =>
+    mutationFn: ({ bookingId, breakfast }: CheckinParams) =>
       updateBooking(bookingId, {
         status: 'checked-in',
         isPaid: true,
+        ...breakfast,
       }),
     onSuccess: (data) => {
       toast.success(`Booking #${data.id} successfully checked in`);

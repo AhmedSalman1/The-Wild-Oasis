@@ -1,10 +1,10 @@
 import styled from 'styled-components';
 
-import { BookingStatus } from './BookingTable';
+import type { BookingStatus } from './booking.types';
 import BookingDataBox from './BookingDataBox';
 import Row from '../../ui/Row';
 import Heading from '../../ui/Heading';
-import Tag, { TagType } from '../../ui/Tag';
+import Tag from '../../ui/Tag';
 import ButtonGroup from '../../ui/ButtonGroup';
 import Button from '../../ui/Button';
 import ButtonText from '../../ui/ButtonText';
@@ -13,18 +13,13 @@ import { useMoveBack } from '../../hooks/useMoveBack';
 import { useBooking } from './useBooking';
 import Spinner from '../../ui/Spinner';
 import Empty from '../../ui/Empty';
+import { statusToTagName } from './booking.constants';
 
 const HeadingGroup = styled.div`
   display: flex;
   gap: 2.4rem;
   align-items: center;
 `;
-
-const statusToTagName: Record<BookingStatus, TagType> = {
-  unconfirmed: 'blue',
-  'checked-in': 'green',
-  'checked-out': 'silver',
-};
 
 function BookingDetail() {
   const { booking, isLoading } = useBooking();

@@ -2,14 +2,15 @@ import styled from 'styled-components';
 import { HiArrowDownOnSquare, HiEye, HiTrash } from 'react-icons/hi2';
 import { useNavigate } from 'react-router-dom';
 import { format, isToday } from 'date-fns';
-import { Booking, BookingStatus } from './BookingTable';
-import Tag, { TagType } from '../../ui/Tag';
+import type { Booking } from './booking.types';
+import Tag from '../../ui/Tag';
 import Table from '../../ui/Table';
 
 import Modal from '../../ui/Modal';
 import Menus from '../../ui/Menus';
 import { formatCurrency } from '../../utils/helpers';
 import { formatDistanceFromNow } from '../../utils/helpers';
+import { statusToTagName } from './booking.constants';
 
 const Cabin = styled.div`
   font-size: 1.6rem;
@@ -41,12 +42,6 @@ const Amount = styled.div`
 interface BookingRowProps {
   booking: Booking;
 }
-
-const statusToTagName: Record<BookingStatus, TagType> = {
-  unconfirmed: 'blue',
-  'checked-in': 'green',
-  'checked-out': 'silver',
-};
 
 function BookingRow({
   booking: {

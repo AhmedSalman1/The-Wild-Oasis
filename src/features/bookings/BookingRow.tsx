@@ -1,9 +1,13 @@
 import styled from 'styled-components';
+import { HiArrowDownOnSquare, HiEye, HiTrash } from 'react-icons/hi2';
+import { useNavigate } from 'react-router-dom';
 import { format, isToday } from 'date-fns';
 import { Booking, BookingStatus } from './BookingTable';
 import Tag, { TagType } from '../../ui/Tag';
 import Table from '../../ui/Table';
 
+import Modal from '../../ui/Modal';
+import Menus from '../../ui/Menus';
 import { formatCurrency } from '../../utils/helpers';
 import { formatDistanceFromNow } from '../../utils/helpers';
 
@@ -46,7 +50,6 @@ const statusToTagName: Record<BookingStatus, TagType> = {
 
 function BookingRow({
   booking: {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     id: bookingId,
     startDate,
     endDate,
@@ -57,6 +60,8 @@ function BookingRow({
     cabins: { name: cabinName },
   },
 }: BookingRowProps) {
+  const navigate = useNavigate();
+
   return (
     <Table.Row>
       <Cabin>{cabinName}</Cabin>
@@ -82,6 +87,35 @@ function BookingRow({
       <Tag $type={statusToTagName[status]}>{status.replace('-', ' ')}</Tag>
 
       <Amount>{formatCurrency(totalPrice)}</Amount>
+
+      <Modal>
+        <Menus.Menu>
+          <Menus.Toggle id={bookingId} />
+
+          <Menus.List id={bookingId}>
+            <Menus.Button
+              icon={<HiEye />}
+              onClick={() => navigate(`/bookings/${bookingId}`)}
+            >
+              See details
+            </Menus.Button>
+
+            <Menus.Button icon={<HiArrowDownOnSquare />}>Check in</Menus.Button>
+
+            <Modal.Open opens="delete">
+              <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
+            </Modal.Open>
+          </Menus.List>
+
+          {/* <Modal.Window name="delete">
+              <ConfirmDelete
+                resourceName="cabin"
+                disabled={isDeleting}
+                onConfirm={() => deleteBooking(bookingId)}
+              />
+            </Modal.Window> */}
+        </Menus.Menu>
+      </Modal>
     </Table.Row>
   );
 }

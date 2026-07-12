@@ -5,6 +5,29 @@ type LoginData = {
   password: string;
 };
 
+type SignUpData = {
+  fullName: string;
+  email: string;
+  password: string;
+};
+
+export async function signUp({ fullName, email, password }: SignUpData) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        fullName,
+        avatar: '',
+      },
+    },
+  });
+
+  if (error) throw new Error(error.message);
+
+  return data;
+}
+
 export async function login({ email, password }: LoginData) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,

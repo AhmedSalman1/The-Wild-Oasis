@@ -39,7 +39,7 @@ const Error = styled.span`
 interface FromRowProps {
   label?: string;
   errorMsg?: string;
-  children: React.ReactNode & { props: { id: string } };
+  children: React.ReactNode & { props?: { id: string } };
 }
 
 function FormRow({ label, errorMsg, children }: FromRowProps) {

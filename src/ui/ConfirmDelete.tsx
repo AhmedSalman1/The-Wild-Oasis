@@ -35,7 +35,7 @@ function ConfirmDelete({
 }: ConfirmDeleteProps) {
   return (
     <StyledConfirmDelete>
-      <Heading as="h3">Delete {resourceName}</Heading>
+      <Heading $as="h3">Delete {resourceName}</Heading>
       <p>
         This action cannot be undone. Are you sure you want to delete this{' '}
         {resourceName} permanently?

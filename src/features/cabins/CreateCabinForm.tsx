@@ -71,7 +71,7 @@ function CreateCabinForm({ cabinToEdit = {} as Cabin, onCloseModal }: Props) {
   return (
     <Form
       onSubmit={handleSubmit(onSubmit, onError)}
-      type={onCloseModal ? 'modal' : 'regular'}
+      $type={onCloseModal ? 'modal' : 'regular'}
     >
       <FormRow label="Cabin name" errorMsg={errors?.name?.message as 'string'}>
         <Input

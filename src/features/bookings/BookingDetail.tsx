@@ -42,7 +42,7 @@ function BookingDetail() {
     <>
       <Row type="horizontal">
         <HeadingGroup>
-          <Heading as="h1">Booking #{bookingId}</Heading>
+          <Heading $as="h1">Booking #{bookingId}</Heading>
           <Tag $type={statusToTagName[status as BookingStatus]}>
             {status.replace('-', ' ')}
           </Tag>

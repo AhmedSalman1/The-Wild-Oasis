@@ -29,3 +29,9 @@ export async function getCurrentUser() {
 
   return data?.user;
 }
+
+export async function logout() {
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+
+  if (error) throw new Error(error.message);
+}

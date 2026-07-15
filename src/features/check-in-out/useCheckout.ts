@@ -11,12 +11,23 @@ export function useCheckout() {
         status: 'checked-out',
       }),
 
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       toast.success(`Booking ${data.id} successfully checked out`);
-      queryClient.invalidateQueries({
-        queryKey: ['bookings'],
-        refetchType: 'active',
-      });
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['bookings'],
+          refetchType: 'active',
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['stays'],
+          refetchType: 'active',
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['today-activity'],
+          refetchType: 'active',
+        }),
+      ]);
     },
 
     onError: () => toast.error('There was an error while checking out'),

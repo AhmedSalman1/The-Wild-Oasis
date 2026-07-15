@@ -25,13 +25,24 @@ export function useCheckin() {
         isPaid: true,
         ...breakfast,
       }),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       toast.success(`Booking #${data.id} successfully checked in`);
 
-      queryClient.invalidateQueries({
-        queryKey: ['bookings'],
-        refetchType: 'active',
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['bookings'],
+          refetchType: 'active',
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['stays'],
+          refetchType: 'active',
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['today-activity'],
+          refetchType: 'active',
+        }),
+      ]);
+
       navigate(`/`);
     },
 
